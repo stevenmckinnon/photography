@@ -55,6 +55,7 @@ const Page = () => {
       preferredDate: "",
       message: "",
       instagram: "",
+      subject: "",
     },
   });
 
@@ -121,6 +122,21 @@ const Page = () => {
                 className="space-y-6"
                 noValidate
               >
+                {/* Honeypot, see contact-schema. Off-screen rather than
+                    display:none, which some bots skip. */}
+                <div
+                  aria-hidden="true"
+                  className="absolute -left-[9999px] size-px overflow-hidden"
+                >
+                  <label htmlFor="contact-subject">Leave this empty</label>
+                  <input
+                    id="contact-subject"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    {...form.register("subject")}
+                  />
+                </div>
                 <div className="grid gap-6">
                   <div className="grid gap-4 sm:grid-cols-2">
                     <FormField

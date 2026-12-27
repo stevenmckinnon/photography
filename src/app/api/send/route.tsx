@@ -1,3 +1,4 @@
+import { checkBotId } from "botid/server";
 import { Resend } from "resend";
 
 import EmailTemplate from "@/components/emails/contact";
@@ -7,12 +8,31 @@ import { checkRateLimit } from "@/lib/rate-limit";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
+/**
+ * Fails open, like the rate limiter: if BotID is unavailable, a genuine enquiry
+ * should still get through.
+ */
+async function isBot(): Promise<boolean> {
+  try {
+    const verification = await checkBotId();
+    return verification.isBot;
+  } catch (error) {
+    console.error("BotID check failed, allowing request:", error);
+    return false;
+  }
+}
+
 export async function POST(request: Request) {
   const ip = request.headers.get('x-forwarded-for');
   const withinLimit = await checkRateLimit(ip ?? 'anonymous');
 
   if (!withinLimit) {
     return new Response('Too many requests', { status: 429 });
+  }
+
+  if (await isBot()) {
+    console.warn("Contact form: blocked by BotID");
+    return Response.json({ error: "Access denied" }, { status: 403 });
   }
 
   // Validate server-side too — the client schema can't be trusted.
@@ -26,6 +46,12 @@ export async function POST(request: Request) {
   const parsed = contactSchema.safeParse(body);
   if (!parsed.success) {
     return Response.json({ error: "Invalid request body" }, { status: 400 });
+  }
+
+  // Honeypot filled in: report success so the bot has no reason to adapt.
+  if (parsed.data.subject) {
+    console.warn("Contact form: dropped by honeypot");
+    return Response.json({ data: null });
   }
 
   const { name, email, message, shootType, preferredDate, instagram } =
