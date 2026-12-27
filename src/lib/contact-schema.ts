@@ -33,6 +33,12 @@ export const contactSchema = z.object({
     .max(50)
     .optional()
     .transform((val) => val || undefined),
+  /**
+   * Honeypot: hidden from visitors, so only bots fill it in. Kept permissive so
+   * the API can drop those messages silently rather than return an error that
+   * tells the bot what to fix. Avoid names browsers autofill (company, website).
+   */
+  subject: z.string().optional(),
 });
 
 /**

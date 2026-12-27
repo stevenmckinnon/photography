@@ -10,7 +10,8 @@ at [stevenmckinnon.co.uk](https://stevenmckinnon.co.uk).
 - Tailwind CSS v4, shadcn/ui, [magic ui](https://magicui.design/)
 - Motion for the gallery and lightbox animations
 - Cloudinary for image hosting and on-the-fly resizing
-- Resend for contact form delivery, Upstash Redis for rate limiting
+- Resend for contact form delivery, with Vercel BotID, a honeypot field and
+  Upstash Redis rate limiting against spam
 
 ## Getting started
 
